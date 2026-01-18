@@ -1,0 +1,39 @@
+name: B12 Application Submission
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches:
+      - main
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build required links and submit
+        env:
+          APPLICANT_NAME: "Dhruv Joshi"
+          APPLICANT_EMAIL: "dhruvjoshi1520@gmail.com"
+          RESUME_LINK: "https://drive.google.com/file/d/1nQwoArP-vxVZuki_tV4-w4fOSb-Ha57x/view?usp=sharing"
+
+          SIGNING_SECRET: ${{ secrets.SIGNING_SECRET }}
+
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          export REPOSITORY_LINK="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+          export ACTION_RUN_LINK="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+
+          echo "Repository link: ${REPOSITORY_LINK}"
+          echo "Action run link: ${ACTION_RUN_LINK}"
+
+          python apply.py
